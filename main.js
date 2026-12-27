@@ -34,7 +34,7 @@ document.querySelectorAll('[data-art]').forEach(e => e.innerHTML = art(e.dataset
 $('projects').innerHTML = PROJECTS.map(p => `
 <article class="card ${p.tone}" id="${p.id}">
   <div class="film">
-    <video muted loop playsinline preload="none" poster="assets/clips/${p.id}.jpg" src="assets/clips/${p.id}.mp4" aria-label="${p.alt}"></video>
+    <video muted loop playsinline preload="none" data-poster="assets/clips/${p.id}.webp" src="assets/clips/${p.id}.mp4" aria-label="${p.alt}"></video>
     <button type="button" aria-label="Pause ${p.name} clip"></button>
   </div>
   <div class="body">
@@ -46,8 +46,8 @@ $('projects').innerHTML = PROJECTS.map(p => `
   </div>
 </article>`).join('');
 
-$('can').innerHTML = CAN.map(c => `<li><h3>${c.name}</h3><div><div><p>${c.tools}</p><p class="in">Used in ${c.used.map(u => `<a href="#${slug(u)}">${u}</a>`).join(', ')}</p></div><p class="hand" aria-hidden="true">${art(c.art)}<span>${c.hand}</span></p></div></li>`).join('');
-$('qa').innerHTML = FAQ.map(([q, a, now]) => now ? `<div class="now"><dt>${tag}${q}</dt><dd>${a}${art('window')}${frame}</dd></div>` : `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('');
+$('can').innerHTML = CAN.map(c => `<li><h3>${c.name}</h3><div><div><p>${c.tools}</p><p class="in">Used in ${c.used.map((u, i, a) => `<span><a href="#${slug(u)}">${u}</a>${i < a.length - 1 ? ',' : ''}</span>`).join(' ')}</p></div><p class="hand" aria-hidden="true">${art(c.art)}<span>${c.hand}</span></p></div></li>`).join('');
+$('qa').innerHTML = FAQ.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('');
 
 const now = new Date(), nowM = clamp((now.getFullYear() - START[0]) * 12 + now.getMonth() - START[1] + now.getDate() / 31, 34, MONTHS);
 const pc = m => m / MONTHS * 100;
@@ -64,7 +64,7 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
   const cv = $('dots'), c = cv.getContext('2d'), hero = $('home'), stage = $('stage'), N = 46;
   const words = [...document.querySelectorAll('.w')], CMD = ['$ npm run build', '$ npm test', '$ git push'], RES = ['it builds', 'it passes', "it's live!"], LEN = [4200, 3600, 4800];
   const back = document.createElement('canvas');
-  let W = 0, H = 0, step = 10, cols = 0, rows = 0, sx = 0, sy = 0, cloud = [], size, heat, mouse = null, seen = true, raf = 0, begun = 0, phase = -1, last = 0;
+  let W = 0, H = 0, step = 10, cols = 0, rows = 0, sx = 0, sy = 0, cloud = [], size, heat, mouse = null, seen = true, raf = 0, begun = 0, phase = -1, last = 0, touched = -1e4, drawnFull = false;
 
   // shapes are painted on a 46 x 46 sheet; black = ink dot, red = orange dot
   function sheet(draw) {
@@ -86,13 +86,13 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
   const noise = (x, y) => Math.sin(x * .11 + Math.sin(y * .07) * 2) + Math.sin(y * .16 - x * .045 + 1.7) + Math.sin((x + y) * .06 + 4);
 
   function measure() {
-    W = hero.clientWidth; H = hero.clientHeight; const r = Math.min(2, devicePixelRatio || 1); cv.width = W * r; cv.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
-    const a = stage.getBoundingClientRect(), b = hero.getBoundingClientRect(); step = a.width / N; sx = a.left - b.left; sy = a.top - b.top;
-    const ox = sx % step, oy = sy % step; cols = Math.ceil(W / step) + 1; rows = Math.ceil(H / step) + 1; sx = Math.round((sx - ox) / step); sy = Math.round((sy - oy) / step);
+    W = hero.clientWidth; H = cv.clientHeight; const r = Math.min(2, devicePixelRatio || 1); cv.width = W * r; cv.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
+    const a = stage.getBoundingClientRect(), b = cv.getBoundingClientRect(); step = a.width / N || 8; sx = a.left - b.left; sy = a.top - b.top;
+    const ox = sx % step, oy = sy % step; cols = Math.ceil(W / step) + 1; rows = Math.ceil(H / step) + 1; sx = Math.round((sx - ox) / step); sy = Math.round((sy - oy) / step); if (!a.width) sx = -99;
     const quiet = ['.who', '.term'].map(s => document.querySelector(s).getBoundingClientRect()).map(q => [q.left - b.left - 16, q.top - b.top - 12, q.right - b.left + 16, q.bottom - b.top + 12]);
-    cloud = []; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const n = noise(x, y); const X = ox + x * step, Y = oy + y * step; if (n > .55 && !quiet.some(q => X > q[0] && X < q[2] && Y > q[1] && Y < q[3])) cloud.push([X, Y, clamp((n - .55) * .13, .05, .15) * step]); }
+    const g0 = 9; cloud = []; for (let y = 0; y < H / g0; y++) for (let x = 0; x < W / g0; x++) { const n = noise(x, y); const X = x * g0 + 4, Y = y * g0 + 4; if (n > .55 && !quiet.some(q => X > q[0] && X < q[2] && Y > q[1] && Y < q[3])) cloud.push([X, Y, clamp((n - .55) * .13, .05, .15) * g0]); }
     back.width = cv.width; back.height = cv.height; const g = back.getContext('2d'); g.scale(r, r); g.fillStyle = '#c4c4c4'; g.beginPath(); for (const [x, y, q] of cloud) { g.moveTo(x + q, y); g.arc(x, y, q, 0, 7); } g.fill();
-    size = new Float32Array(cols * rows); heat = new Float32Array(cols * rows); hero._o = [ox, oy];
+    drawnFull = false; size = new Float32Array(cols * rows); heat = new Float32Array(cols * rows); hero._o = [ox, oy];
   }
   function setPhase(p) {
     if (p === phase) return; phase = p; words.forEach((w, i) => w.classList.toggle('on', i === p));
@@ -104,12 +104,16 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
     setPhase(p);
     if (!still) { const s = CMD[p]; $('cmd').textContent = s.slice(0, 2 + Math.floor(el / 65)); if (el > LEN[p] * .42 && !$('res').textContent) { $('res').textContent = RES[p]; $('res').classList.add('pop'); } }
     else { $('cmd').textContent = CMD[2]; $('res').textContent = RES[2]; words.forEach(w => w.classList.remove('on')); }
-    c.clearRect(0, 0, W, H); const [ox, oy] = hero._o, sh = SHEETS[p];
-    c.drawImage(back, 0, 0, W, H);
+    const [ox, oy] = hero._o, sh = SHEETS[p], halo = Math.max(6, 50 / step);
+    // the whole hero is redrawn only while the mouse is on it, otherwise just the strip around the icon
+    if (mouse) touched = t; const wide = still || t - touched < 900, full = wide || !drawnFull; drawnFull = !wide;
+    const x0 = wide ? 0 : Math.max(0, sx - 3), x1 = wide ? cols : Math.min(cols, sx + N + 3), y1 = wide ? rows : Math.min(rows, sy + N + 45);
+    if (full) { c.clearRect(0, 0, W, H); c.drawImage(back, 0, 0, W, H); }
+    else if (x1 > x0) { const X = Math.floor(ox + (x0 - 1) * step), w = Math.ceil((x1 - x0 + 2) * step), h = Math.ceil((y1 + 1) * step); c.save(); c.beginPath(); c.rect(X, 0, w, h); c.clip(); c.clearRect(X, 0, w, h); c.drawImage(back, 0, 0, W, H); c.restore(); }
+    if (x1 <= x0) return;
     const up = p === 2 ? Math.round(Math.sin(el / 260) * .8 - (el > 3500 ? ((el - 3500) / 1000) ** 2.4 * 70 : 0)) : 0;
     const ink = new Path2D(), hot = new Path2D(), k = 1 - Math.exp(-dt / 95);
-    const x0 = Math.max(0, sx - 3), x1 = Math.min(cols, sx + N + 3);
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    for (let y = 0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const i = y * cols + x, gx = x - sx, gy = y - sy; let want = 0, red = 0;
       if (gx >= 0 && gx < N) {
         const v = gy - up;
@@ -118,7 +122,7 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
           if (p === 1) want *= gx > 5 && gx < 40 && v > 13 && v < 38 && el < 300 + Math.floor((v - 13) / 8) * 420 + gx * 9 ? 0 : 1; }
         if (p === 2 && v > 32 && gy < rows - sy) { const len = 7 + 3 * Math.sin(el / 70) + (el > 3300 ? 30 : 0), wd = 5.2 * (1 - (v - 33) / (len + 5)), f = Math.abs(gx - 23 + Math.sin(v * .8 + el / 90)); if (v < 33 + len && f < wd) { want = Math.max(want, .95 - f / wd * .5); red = 1; } }
       }
-      if (mouse) { const d = Math.hypot(ox + x * step - mouse[0], oy + y * step - mouse[1]) / step; if (d < 6) { const m = (1 - d / 6) * .8; if (m > want) { want = m; red = 1; } } }
+      if (mouse) { const d = Math.hypot(ox + x * step - mouse[0], oy + y * step - mouse[1]) / step; if (d < halo) { const m = (1 - d / halo) * .8; if (m > want) { want = m; red = 1; } } }
       if (!want && size[i] < .02) { size[i] = 0; continue; }
       size[i] = still ? want : size[i] + (want - size[i]) * k; if (want > .05) heat[i] = red;
       const r = size[i] * step * .44, X = ox + x * step, Y = oy + y * step, P = heat[i] ? hot : ink; if (r > .25) { P.moveTo(X + r, Y); P.arc(X, Y, r, 0, 7); }
@@ -129,10 +133,10 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
   measure();
   if (calm) draw(0, true); else {
     new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(hero);
-    hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const b = hero.getBoundingClientRect(); mouse = [e.clientX - b.left, e.clientY - b.top]; } });
+    hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const b = cv.getBoundingClientRect(); mouse = [e.clientX - b.left, e.clientY - b.top]; } });
     hero.addEventListener('pointerleave', () => mouse = null);
   }
-  const again = () => { if (hero.clientWidth !== W || hero.clientHeight !== H) { measure(); if (calm) draw(0, true); } };
+  const again = () => { if (hero.clientWidth !== W || cv.clientHeight !== H) { measure(); if (calm) draw(0, true); } };
   new ResizeObserver(again).observe(hero); document.fonts.addEventListener('loadingdone', () => { measure(); if (calm) draw(0, true); });
 }
 
@@ -162,6 +166,9 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
   addEventListener('resize', () => { if (cv.clientWidth !== W) build(); });
 }
 
+/* project pictures load when they are getting close, so the drawing at the top gets the connection first */
+{ const near = new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { e.target.poster = e.target.dataset.poster; o.unobserve(e.target); } }), { rootMargin: '1500px 0px' }); document.querySelectorAll('video[data-poster]').forEach(v => near.observe(v)); }
+
 /* ---------- ask box: looks up answers in data.js, no AI service involved ---------- */
 {
   const out = $('answer'), all = Object.assign({}, ...Object.values(SKILLS));
@@ -176,8 +183,19 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
     let best = null, top = 0; for (const a of ANSWERS) { const n = a.k.filter(w => has(q, w) || (w.length > 4 && q.includes(w))).length; if (n > top) { top = n; best = a; } }
     return best ? [best.a, best.to, best.s] : null;
   }
+  // the plane follows the loop drawn in .trail, leaves, and a fresh one glides in
+  const send = $('send'), jet = send.querySelector('.jet'), trail = send.querySelector('.trail'), way = trail.firstElementChild;
+  function fly() {
+    if (calm) return; jet.getAnimations().forEach(a => a.cancel()); trail.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    const L = way.getTotalLength(), at = i => way.getPointAtLength(L * i), N = 32, frames = []; let was = 0;
+    for (let i = 0; i <= N; i++) { const p = at(i / N), a = at(Math.max(0, i / N - .01)), b = at(Math.min(1, i / N + .01)); let r = Math.atan2(b.y - a.y, b.x - a.x) * 57.3 + 38; while (r - was > 180) r -= 360; while (r - was < -180) r += 360; was = r; frames.push({ transform: `translate(${p.x}px,${p.y}px) rotate(${i ? r : 0}deg)`, opacity: i / N > .86 ? (1 - i / N) / .14 : 1 }); }
+    const go = { duration: 1250, easing: 'cubic-bezier(.45,.05,.6,1)' };
+    jet.animate(frames, go).onfinish = () => jet.animate([{ transform: 'translate(-70px,10px) rotate(14deg) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1)' });
+    trail.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1250 }); way.animate([{ strokeDasharray: '0 2', strokeDashoffset: 0 }, { strokeDasharray: '.3 2', strokeDashoffset: 0, offset: .3 }, { strokeDasharray: '.3 2', strokeDashoffset: -1 }], go);
+  }
   function show(q) {
-    if (!q.trim()) return; const r = answer(q), p = document.createElement('p'); out.replaceChildren(p);
+    if (!q.trim()) { $('askInput').focus(); if (!calm) jet.animate([{ transform: 'none' }, { transform: 'rotate(-16deg)' }, { transform: 'rotate(12deg)' }, { transform: 'none' }], 420); return; }
+    fly(); const r = answer(q), p = document.createElement('p'); out.replaceChildren(p);
     p.textContent = r ? r[0] + ' ' : "I don't have that on this page. Email me and I'll answer it myself. ";
     const a = document.createElement('a'); a.href = '#' + (r ? r[1] : 'contact'); a.textContent = r ? `See ${r[2]}` : 'Go to contact'; p.append(document.createElement('br'), a);
   }
@@ -235,15 +253,73 @@ $('jobs').innerHTML = JOBS.map(j => `<article${j.now ? ' class="now"' : ''}>${ar
 /* ---------- pen drawings draw themselves in, then wobble while on screen ---------- */
 {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('drawn'); e.target.classList.toggle('see', e.isIntersecting); }), { threshold: .3 });
-  document.querySelectorAll('.art, .ring svg, .now, mark').forEach(a => io.observe(a));
+  if (!calm) $('me').classList.add('wait');
+  document.querySelectorAll('.art, .ring svg, .now, .me, mark').forEach(a => io.observe(a));
 }
+
+/* ---------- "hire your unfair advantage": pen lines written out like homework, then marker on top ---------- */
+{
+  // each letter starts where the last one stopped: [stroke, width, extra strokes]
+  const bowl = 'c-6-6-22-4-22 12c0 14 18 14 22-12', J = {
+    h: ['c10-6 24-40 24-66c0-14-12-10-12 6v60c2-14 8-28 16-28c8 0 6 14 6 20c0 8 4 8 8 8h8', 50], i: ['c6-4 11-16 14-28c-2 12-4 28 4 28h10', 28, 'M15-43l1 1'],
+    r: ['c6-4 10-16 12-30c2 6 8 6 14 3c-4 10-5 27 2 27h10', 38], e: ['c12-2 24-10 24-20c0-10-14-12-17 0c-3 12 5 20 17 20c6 0 8 0 11 0', 35],
+    o: ['c5-6 8-22 20-28c-15-1-20 28-4 28c14 0 17-25 4-28c2 6 10 7 16 4', 36], a: ['c6-2 14-14 28-24' + bowl + 'c-2 12-2 24 6 24h5', 39], A: ['c6 4 14 4 24 0' + bowl + 'c-2 12-2 24 6 24h5', 35],
+    d: ['c6-2 14-14 28-24' + bowl + 'c4-14 6-28 8-40c-4 22-8 44-6 56c1 6 4 8 8 8h5', 43], v: ['c4-6 6-20 10-27c3 8 5 20 8 27c6-8 10-18 13-27c3 5 8 5 12 3', 43],
+    n: ['c5-5 8-16 9-27c0 9-1 18-1 27c2-14 8-27 14-27c8 0 5 14 5 19c0 8 4 8 8 8h6', 41], t: ['c8-8 14-30 17-52c-3 16-7 34-6 44c1 6 4 8 8 8h6', 25, 'M3-33l26-4'],
+    g: ['c6-2 14-14 28-24' + bowl + 'c-1 24-3 60-7 76c-4 22-22 16-17-2c4-18 20-38 36-50', 40], y: ['c5-4 8-18 10-27c-3 14-4 27 5 27c8 0 12-14 14-27c-2 26-4 62-8 82c-4 20-22 16-16-4c4-20 20-40 34-51', 39],
+    u: ['c5-4 8-18 10-27c-3 14-4 27 5 27c8 0 12-14 14-27c-2 14-2 27 5 27h6', 40], U: ['c3 1 5 0 8-3c-3 14-4 27 5 27c8 0 12-14 14-27c-2 14-2 27 5 27h6', 38],
+    f: ['c10-8 22-34 20-56c-2-10-10-6-11 6c-1 30 0 72 2 96c2 16 14 10 10-6c-3-16-6-30-8-40c6 0 12-2 18 0', 31], '.': ['h2', 14, 'M12-2l1 1'],
+  }, WORDS = { hire: 'hire', your: 'yoUr', unfair: 'unfair', advantage: 'advAntage.' };
+  const word = (k, x, y) => { let at = 0, dots = ''; const d = [...WORDS[k]].map(l => { const [p, w, e] = J[l]; if (e) dots += e.replace(/M(-?\d+)(-?\d+)/, (_, a, b) => `M${x + at + +a} ${y + +b}`); at += w; return p; }).join(''); return [`M${x} ${y}${d}`, dots, x + at]; };
+  const CAPS = {
+    H: ['M5 0 10 100M64-4 67 98M8 53 65 45', 72], I: ['M8 0 12 100', 22], R: ['M8 4 12 100M7 5C42-8 66 10 56 32 48 48 28 52 13 52 30 62 52 84 74 98', 78], E: ['M10 2 12 100M10 3 60-4M12 50 53 44M12 99 65 93', 68],
+    A: ['M4 102 34 0 66 104M14 66 56 60', 70], D: ['M10 2 8 98M4 6C50-10 84 30 72 64 62 94 30 102 8 96', 80], V: ['M2 0 34 100 68-4', 70], N: ['M6 100 10 2 62 98 66-2', 74], T: ['M0 6 72 0M38 4 34 102', 74],
+    G: ['M64 10C40-10 2 16 6 56 10 96 56 84 62 48L34 54M62 48 56 128', 70], U: ['M4 0C2 60 6 102 34 100 66 98 64 40 62-2', 68], F: ['M8 2 12 104M8 4 62-4M10 50 54 44', 62], Y: ['M2 0 32 46M66-6 30 46 20 104', 66], O: ['M40 0C4-2 0 98 36 100 80 100 82 4 40 0', 82],
+  };
+  const big = (t, x, y, k, tilt, ink = 22) => { let at = 0; return `<g stroke-width="${ink / k}" transform="translate(${x} ${y}) rotate(${tilt}) scale(${k})">` + [...t].map((l, i) => { const [d, w] = CAPS[l], g = `<path pathLength="1" transform="translate(${at} ${[0, 5, -4, 3][i % 4]})" d="${d}"/>`; at += w + 27; return g; }).join('') + '</g>'; };
+  const box = $('hire'), small = matchMedia('(max-width: 640px)');
+  function paint() {
+    const n = small.matches, W = n ? 590 : 1290, H = n ? 985 : 690, gap = n ? 102 : 88, s = n ? 1.36 : 1.21, lines = [];
+    const rows = n ? [0, 1, 2].flatMap(() => [[16, 'hire', 'your'], [150, 'unfair'], [36, 'advantage']]) : Array(7).fill([18, 'hire', 'your', 'unfair', 'advantage']);
+    rows.forEach(([x, ...ks], r) => {
+      x += [0, 7, 2, -4, 5, -2, 9][r % 7]; const y = 92 + r * gap + [0, -3, 4, 2, -9, 3, -6][r % 7];
+      for (const k of ks) { const [d, dots, end] = word(k, 0, 0); lines.push(`<g transform="translate(${x} ${y}) scale(${s}) rotate(${[-1, .6, -.4][r % 3]})" style="--d:${(r * .15 + x / W * .5).toFixed(2)}s"><path pathLength="1" d="${d}"/>${dots ? `<path class="dot" d="${dots}"/>` : ''}</g>`); x += end * s + (n ? 62 : 58); }
+    });
+    const caps = n ? big('HIRE', 34, 62, 1.12, -5) + big('ADVANTAGE', 24, 322, .62, 2, 15.5) + big('UNFAIR', 40, 600, .95, -6) + big('YOUR', 190, 800, .98, 4) : big('HIRE', 34, 46, 1.02, -9) + big('ADVANTAGE', 440, 96, .87, 2, 21) + big('UNFAIR', 78, 400, 1, -8) + big('YOUR', 900, 335, .92, 6);
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><g class="pen">${lines.join('')}</g><g class="marker">${caps}</g></svg>`;
+    box.querySelectorAll('.marker path').forEach((p, i) => p.style.setProperty('--d', (1.1 + i * .09).toFixed(2) + 's'));
+  }
+  paint(); small.addEventListener('change', paint);
+  if (!calm) { box.classList.add('wait'); new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { box.classList.add('go'); o.disconnect(); } }), { threshold: .3 }).observe(box); }
+}
+
+/* ---------- header: part of the hero at the top, slides away going down, comes back going up ---------- */
+{
+  const top = $('top'), end = $('contact'); let was = scrollY, due = 0;
+  const tick = () => { due = 0; const y = Math.max(0, scrollY); top.classList.toggle('off', y > 4); if (y < 5) top.classList.remove('away'); else if (Math.abs(y - was) > 5) top.classList.toggle('away', y > was); if (Math.abs(y - was) > 5 || y < 5) was = y; top.classList.toggle('onhot', end.getBoundingClientRect().top < 84); };
+  addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(tick); }, { passive: true }); tick();
+}
+
+/* ---------- rolling letters: each letter is swapped by its twin from below ---------- */
+document.querySelectorAll('.links a, .bra, #nav a').forEach(a => {
+  const bits = a.matches('.bra') ? [...a.querySelectorAll('span')] : [a], loose = a.matches('.bra') && !bits.length;
+  const roll = t => `<span class="vh">${t}</span><span class="roll" aria-hidden="true">${[...t].map((l, i) => `<i data-c="${l}" style="--i:${i}">${l}</i>`).join('')}</span>`;
+  if (loose) { const t = a.textContent.replace(/[[\]]/g, '').trim(); a.innerHTML = `[ <span>${roll(t)}</span> ]`; } else bits.forEach(b => b.innerHTML = roll(b.textContent.trim()));
+});
+if (!calm) { const f = document.querySelector('.foot'); f.classList.add('wait'); new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { f.classList.add('go'); o.disconnect(); } }), { threshold: .6 }).observe(f); }
 
 /* ---------- nav, copy email ---------- */
 {
-  const nav = $('nav'), links = [...nav.children], menu = $('menu'), open = v => { nav.classList.toggle('open', v); menu.setAttribute('aria-expanded', v); };
-  menu.addEventListener('click', () => open(!nav.classList.contains('open'))); nav.addEventListener('click', () => open(false));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); menu.focus(); } });
-  const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  // the menu is a black circle that grows out of the menu button until it fills the screen
+  const sheet = $('sheet'), menu = $('menu'), links = [...$('nav').children], root = document.documentElement; let shutting = 0;
+  const aim = () => { const b = menu.getBoundingClientRect(); sheet.style.setProperty('--x', b.left + b.width / 2 + 'px'); sheet.style.setProperty('--y', b.top + b.height / 2 + 'px'); };
+  function openSheet() { clearTimeout(shutting); root.style.setProperty('--bar', innerWidth - root.clientWidth + 'px'); aim(); if (!sheet.open) sheet.showModal(); root.classList.add('held'); void sheet.offsetWidth; sheet.classList.add('on'); }
+  function shutSheet(back) { sheet.classList.remove('on'); clearTimeout(shutting); shutting = setTimeout(() => { sheet.close(); root.classList.remove('held'); if (back) menu.focus({ preventScroll: true }); }, calm ? 0 : 560); }
+  menu.addEventListener('click', openSheet); $('shut').addEventListener('click', () => shutSheet(1));
+  addEventListener('load', () => setTimeout(() => { document.querySelectorAll('.face img, .paper img').forEach(i => { if (!i.closest('.cvp') || i.offsetParent) i.loading = 'eager'; }); new Image().src = 'assets/portrait.webp'; }, 1200));
+  sheet.addEventListener('cancel', e => { e.preventDefault(); shutSheet(1); });
+  sheet.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); history.pushState(null, '', a.hash); document.querySelector(a.hash).scrollIntoView({ behavior: 'instant' }); shutSheet(); });
+  const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target.id) links.forEach(a => { const on = a.hash === '#' + e.target.id; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main > section').forEach(s => sio.observe(s));
   let back = 0;
   $('copy').addEventListener('click', async () => {

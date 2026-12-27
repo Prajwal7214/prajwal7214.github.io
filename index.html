@@ -19,6 +19,7 @@
 <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/AnekLatin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ReenieBeanie.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/me.webp" as="image" imagesrcset="assets/me-640.webp 640w, assets/me.webp 1000w" imagesizes="(max-width: 860px) min(80vw, 560px), min(37vw, 62vh, 640px)" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,14 +29,22 @@
 
 <header class="top" id="top">
   <a class="mark" href="#home" aria-label="Prajwal Shinde, back to top">Prajwal Shinde</a>
-  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-  <nav id="nav" aria-label="Main">
-    <a href="#skills">What I do</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#faq">Questions</a>
-  <a class="cvlink" href="assets/Prajwal_Shinde_CV.pdf" target="_blank" rel="noopener">View CV</a>
-  </nav>
-  <a class="btn line" href="assets/Prajwal_Shinde_CV.pdf" target="_blank" rel="noopener">View CV</a>
-  <a class="btn" href="#contact">Contact</a>
+  <a class="cvp" href="assets/Prajwal_Shinde_CV.pdf" target="_blank" rel="noopener"><span class="paper"><img src="assets/cv-page.webp" width="560" height="792" alt="" loading="lazy"><span class="lab">View CV <svg viewBox="0 0 16 24" aria-hidden="true"><path d="M8 2C7 8 9 14 8 21M2 15c2 2 4 4 6 6 1-3 3-5 6-7"/></svg></span></span></a>
+  <a class="bra" href="#contact">[ <span class="long">Put me to work</span><span class="short">Hire me</span> ]</a>
+  <button class="menu" id="menu" type="button" aria-haspopup="dialog" aria-label="Open menu"><svg viewBox="0 0 44 30" aria-hidden="true"><path d="M3 5.500C14 3.800 28 5.600 41 4.200"/><path d="M4 15.200c12 1.200 24-1 36 .4"/><path d="M2.500 25.600C15 24 29 26.800 41.500 25"/></svg></button>
 </header>
+
+<dialog class="sheet" id="sheet" aria-label="Menu">
+  <div class="shtop"><a class="mark" href="#home">Prajwal Shinde</a><button class="menu" id="shut" type="button" aria-label="Close menu"><svg viewBox="0 0 44 30" aria-hidden="true"><path d="M3 5.500C14 3.800 28 5.600 41 4.200"/><path d="M4 15.200c12 1.200 24-1 36 .4"/><path d="M2.500 25.600C15 24 29 26.800 41.500 25"/></svg></button></div>
+  <nav id="nav" aria-label="Main">
+    <a href="#home">Home</a><a href="#skills">What I do</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#faq">Questions</a><a href="#contact">Contact</a>
+  </nav>
+  <figure class="face" aria-hidden="true"><img src="assets/portrait.webp" width="880" height="880" alt="" loading="lazy"><svg viewBox="0 0 200 200"><path pathLength="1" d="M128 7C70-8 6 38 5 98c-1 56 44 98 98 97 54-2 94-46 92-98C193 42 150 2 92 6"/></svg></figure>
+  <div class="shfoot">
+    <ul class="links"><li><a href="https://www.linkedin.com/in/prajwal-shinde-07b79729a/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://github.com/Prajwal7214" target="_blank" rel="noopener">GitHub</a></li><li><a href="assets/Prajwal_Shinde_CV.pdf" target="_blank" rel="noopener">CV</a></li><li><a href="mailto:prajwalshinde1320@gmail.com">Email</a></li></ul>
+    <p>Pune, India</p>
+  </div>
+</dialog>
 
 <main>
 <section class="hero" id="home">
@@ -45,11 +54,18 @@
     <svg class="brace" viewBox="0 0 80 400" preserveAspectRatio="none"><path pathLength="1" d="M68 8C38 10 40 44 42 84c2 42 6 92-32 112 36 14 34 66 32 108-2 44 0 82 30 88"/><path pathLength="1" d="M74 22C50 26 50 56 51 92c1 40 2 84-28 106 28 18 27 58 26 98-1 42 2 72 22 82"/></svg>
     <svg class="brace r" viewBox="0 0 80 400" preserveAspectRatio="none"><path pathLength="1" d="M68 8C38 10 40 44 42 84c2 42 6 92-32 112 36 14 34 66 32 108-2 44 0 82 30 88"/><path pathLength="1" d="M74 22C50 26 50 56 51 92c1 40 2 84-28 106 28 18 27 58 26 98-1 42 2 72 22 82"/></svg>
   </div>
-  <p class="hand poke" aria-hidden="true"><span>move your mouse here</span><i data-art="curl"></i></p>
+  <figure class="me" id="me">
+    <img src="assets/me.webp" srcset="assets/me-640.webp 640w, assets/me.webp 1000w" sizes="(max-width: 860px) min(80vw, 560px), min(37vw, 62vh, 640px)" fetchpriority="high" width="1000" height="1184" alt="Pencil drawing of Prajwal in a grey hoodie and glasses, holding up a phone and a coffee">
+    <figcaption class="hand" aria-hidden="true"><i data-art="left"></i>that's me</figcaption>
+  </figure>
   <div class="term" aria-hidden="true"><p><span id="cmd">$ git push</span><i></i></p><b id="res">it's live!</b></div>
   <div class="who">
     <p>I'm Prajwal Shinde, a full-stack and AI developer in Pune. I take web products from an empty folder to a live link.</p>
-    <a class="btn big" href="#work">See my projects</a>
+    <a class="folder" href="#work">
+      <svg viewBox="0 0 220 132" aria-hidden="true"><path d="M16 122 5 16c0-7 3-11 10-11l54 1c6 0 8 3 11 8l5 8 121-1c7 0 9 4 9 10l-11 91z"/></svg>
+      <span class="shots" aria-hidden="true"><img src="assets/clips/expensly-s.webp" width="340" height="213" alt=""><img src="assets/clips/votechain-s.webp" width="340" height="213" alt=""><img src="assets/clips/melodai-s.webp" width="340" height="213" alt=""><img src="assets/clips/summarix-s.webp" width="340" height="213" alt=""></span>
+      <span class="flap"><svg viewBox="0 0 220 132" aria-hidden="true"><path d="M3 53c0-7 3-10 10-10l195-1c7 0 10 4 9 11l-5 67c-1 7-4 10-11 10L18 131c-7 0-10-4-11-11z"/></svg><b>See my projects</b></span>
+    </a>
   </div>
 </section>
 
@@ -86,13 +102,15 @@
     <div class="ask">
       <form id="askForm">
         <label for="askInput">Something else?</label>
-        <div><input id="askInput" autocomplete="off" placeholder="Any experience with Docker?"><button aria-label="Ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></div>
+        <div><input id="askInput" autocomplete="off" placeholder="Any experience with Docker?"><button id="send" aria-label="Ask"><svg class="trail" viewBox="0 0 10 10" aria-hidden="true"><path pathLength="1" d="M0 0C26-14 42-50 10-62-22-74-46-34-12-28 26-20 36-90 38-176"/></svg><svg class="jet" viewBox="0 0 34 30" aria-hidden="true"><path d="M2 14.500 32 2 23 28l-7.500-8.500z"/><path d="M32 2 15.500 19.500 14.800 28l4.300-4.800M2 14.500l13.500 5"/></svg></button></div>
       </form>
       <div class="chips" id="askChips"></div>
       <div class="answer" id="answer" aria-live="polite"></div>
     </div>
   </div>
 </section>
+
+<section class="hire" aria-label="Hire your unfair advantage"><div id="hire" aria-hidden="true"></div></section>
 
 <section class="contact" id="contact" aria-labelledby="ctTitle">
   <i class="plane" data-art="plane" aria-hidden="true"></i>
@@ -103,12 +121,14 @@
     <button class="slip" id="copy" type="button" aria-label="Copy email address prajwalshinde1320@gmail.com"><span id="addr">prajwalshinde1320<wbr>@gmail.com</span><svg viewBox="0 0 24 24" aria-hidden="true"><g><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></g><path class="tick" pathLength="1" d="M4 13c2 1.500 4 3.500 5.500 6C12 13 15.500 8 20.500 4.500"/></svg></button>
     <span class="hand hi"><i data-art="left" aria-hidden="true"></i><span id="copied" role="status">click to copy</span></span>
   </div>
+  <div class="foot">
   <ul class="links">
     <li><a href="https://www.linkedin.com/in/prajwal-shinde-07b79729a/" target="_blank" rel="noopener">LinkedIn</a></li>
     <li><a href="https://github.com/Prajwal7214" target="_blank" rel="noopener">GitHub</a></li>
     <li><a href="assets/Prajwal_Shinde_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a></li>
-    <li><a href="#home">Back to top</a></li>
   </ul>
+  <a class="bra" href="#home">[ Back to top ]</a>
+  </div>
   <canvas id="outro" role="img" aria-label="Built. Tested. Deployed."></canvas>
 </section>
 </main>

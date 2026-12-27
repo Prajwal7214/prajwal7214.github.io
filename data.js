@@ -107,6 +107,7 @@ const SKILLS = {
 
 // Answers for the "Ask about me" box: keywords, answer, section to jump to.
 const ANSWERS = [
+  { k: ['yourself', 'about you', 'who are you', 'introduce', 'summary', 'background'], a: 'I am a final-year computer engineering student in Pune and a full-stack and AI developer. I am on my third internship, currently at Raveblue, and I have built four projects of my own.', to: 'work', s: 'Projects' },
   { k: ['raveblue', 'crm', 'hrms', 'current', 'currently', 'now', 'client', 'clients', 'job', 'working on', 'industry'], a: 'I am a full-stack intern at Raveblue, currently working on industry products like CRM and HRMS and handling client projects.', to: 'experience', s: 'Experience' },
   { k: ['cgpa', 'sgpa', 'gpa', 'marks', 'grade', 'college', 'degree', 'education', 'study', 'university', 'graduate'], a: 'B.E. in Computer Engineering at Ajeenkya DY Patil School of Engineering. My best semester was 9.64 out of 10 and my average is 8.80.', to: 'experience', s: 'Experience' },
   { k: ['lead', 'led', 'team', 'leadership', 'manage'], a: 'At Ateion I led a team of three. We built and launched the company website from scratch.', to: 'experience', s: 'Experience' },
@@ -132,7 +133,6 @@ const CAN = [
 
 // "Before you ask"
 const FAQ = [
-  ['What are you working on at Raveblue?', 'I am a full-stack intern, <mark>working on industry products like CRM and HRMS, and handling client projects.</mark> I add features, build AI tools and fix bugs.', 'now'],
   ['Have you led a team?', 'Yes. At Ateion I led a team of three. We built and launched the company website from scratch.'],
   ['Which project should I open first?', 'Summarix. It has the most in it: a React interface, a Python API, AI answers with sources and an automated deploy.'],
   ['How are your grades?', 'My best semester was 9.64 out of 10 and my average is 8.80.'],
